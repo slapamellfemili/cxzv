@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MELL FAMILY — Tap</title>
+
+  <!-- Telegram Mini App API (будет доступен внутри Telegram; этот script помогает тестировать в браузере) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Fonts (приближены к референсу) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="phone" id="phone">
+    <div class="bg" aria-hidden="true"></div>
+
+    <main class="app" id="app">
+      <!-- Небольшой отступ под верхнюю панель Telegram (внутри Telegram она рисуется сверху) -->
+      <div class="tg-top-safe" aria-hidden="true"></div>
+
+      <div class="logo-wrap">
+        <img class="logo" src="./assets/logo.png" alt="MELL FAMILY game" />
+      </div>
+
+      <section class="profile">
+        <div class="profile-left">
+          <div class="avatar-wrap">
+            <img id="avatarImg" class="avatar" src="./assets/character.png" alt="avatar" />
+            <div class="badge badge-level" id="levelBadge"><span>9</span></div>
+          </div>
+
+          <div class="profile-meta">
+            <div class="name" id="userName">Игрок</div>
+
+            <div class="xp-row">
+              <div class="xp-bar" aria-label="Прогресс уровня">
+                <!-- В референсе хвост полосы подсвечен зелёным; эту часть делаем динамической -->
+                <div class="xp-tail" id="xpFill" style="width: 10%"></div>
+                <div class="rank-badge" id="rankBadge"><span>10</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-right">
+          <div class="pill pill-balance" aria-label="Баланс T">
+            <div class="pill-coin">
+              <img class="pill-icon" src="./assets/coin_t.png" alt="T" />
+            </div>
+            <div class="pill-text"><span id="tBalance">32.24</span>$</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="balance" aria-label="Баланс ФА">
+        <img class="balance-icon" src="./assets/coin_fa.png" alt="ФА" />
+        <div class="balance-value" id="faBalance">0</div>
+      </section>
+
+      <section class="stats" aria-label="Статистика">
+        <div class="stat pill pill-green" aria-label="Доход в час">
+          <span id="profitPerHour">0</span><span class="stat-suffix">/ЧАС</span>
+          <span class="stat-coin"><img src="./assets/coin_t.png" alt="" /></span>
+        </div>
+
+        <div class="stat pill pill-gold" aria-label="Награда за тап">
+          <span id="rewardPerTap">0</span><span class="stat-suffix">/ТАП</span>
+          <span class="stat-coin"><img src="./assets/coin_fa.png" alt="" /></span>
+        </div>
+      </section>
+
+      <section class="arena" id="arena">
+        <button class="icon-btn icon-left-top" data-action="tournaments" type="button">
+          <img src="./assets/icon_trophy.png" alt="Турниры" />
+          <span>ТУРНИРЫ</span>
+        </button>
+
+        <button class="icon-btn icon-left-mid" data-action="boxes" type="button">
+          <img src="./assets/icon_chest.png" alt="Боксы" />
+          <span>БОКСЫ</span>
+        </button>
+
+        <button class="icon-btn icon-left-bot" data-action="gift" type="button">
+          <img src="./assets/coin_fa.png" alt="Подарок" />
+          <span>ПОДАРОК</span>
+        </button>
+
+        <button class="icon-btn icon-right-top" data-action="slots" type="button">
+          <img src="./assets/icon_slot.png" alt="Слоты" />
+          <span>СЛОТЫ</span>
+        </button>
+
+        <button class="icon-btn icon-right-mid" data-action="aviator" type="button">
+          <img src="./assets/icon_plane.png" alt="Aviator" />
+          <span>AVIATOR</span>
+        </button>
+
+        <button class="icon-btn icon-right-bot" data-action="beton" type="button">
+          <img src="./assets/coin_t.png" alt="BETON" />
+          <span>BETON</span>
+        </button>
+
+        <!-- Главная кнопка-таp -->
+        <div class="character-wrap" id="tapArea" role="button" tabindex="0" aria-label="Тап по персонажу">
+          <img id="characterImg" class="character" src="./assets/character.png" alt="Главный персонаж" />
+          <div class="tap-label">T&nbsp;A&nbsp;P</div>
+        </div>
+
+        <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+      </section>
+
+      
+<section class="bottom-panel">
+  <div class="event" aria-label="Событие">
+    <div class="event-title">УСПЕЙ ПОБЕДИТЬ!</div>
+    <div class="event-time" id="eventTimer">02:19:54</div>
+  </div>
+
+  <div class="energy-row">
+    <div class="energy-block">
+      <div class="energy-pill" aria-label="Энергия">
+        <div class="energy-icon" aria-hidden="true">⚡</div>
+        <div class="energy-text"><span id="energyVal">1000</span>/<span id="energyMax">1000</span></div>
+      </div>
+
+      <div class="energy-bar" aria-label="Энергия">
+        <div class="energy-fill" id="energyFill"></div>
+      </div>
+    </div>
+
+    <button class="upgrade" id="upgradeBtn" type="button">УЛУЧШАЙ</button>
+  </div>
+
+  <nav class="nav" aria-label="Нижнее меню">
+    <button class="nav-item" data-action="shop" type="button">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 7h12l-1 14H7L6 7z"/>
+          <path d="M9 7V6a3 3 0 0 1 6 0v1"/>
+        </svg>
+      </span>
+      <span class="nav-title">МАГАЗИН</span>
+    </button>
+
+    <button class="nav-item" data-action="casino" type="button">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1"/>
+          <circle cx="15.5" cy="15.5" r="1"/>
+          <circle cx="15.5" cy="8.5" r="1"/>
+          <circle cx="8.5" cy="15.5" r="1"/>
+          <circle cx="12" cy="12" r="1"/>
+        </svg>
+      </span>
+      <span class="nav-title">CASINO</span>
+    </button>
+
+    <button class="nav-item active" data-action="home" type="button">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11l9-8 9 8"/>
+          <path d="M5 10v10h14V10"/>
+        </svg>
+      </span>
+      <span class="nav-title">ГЛАВНАЯ</span>
+    </button>
+
+    <button class="nav-item" data-action="friends" type="button">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </span>
+      <span class="nav-title">ДРУЗЬЯ</span>
+    </button>
+
+    <button class="nav-item" data-action="bonus" type="button">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="4"/>
+          <path d="M12 8v13"/>
+          <path d="M5 12h14v9H5z"/>
+          <path d="M12 8H7.5a2 2 0 1 1 0-4C10 4 12 8 12 8z"/>
+          <path d="M12 8h4.5a2 2 0 1 0 0-4C14 4 12 8 12 8z"/>
+        </svg>
+      </span>
+      <span class="nav-title">БОНУСЫ</span>
+    </button>
+  </nav>
+</section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
